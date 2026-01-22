@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriVision-X | Vegetation Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --color-bg-dark: #0a0f0a;
+            --color-bg-card: rgba(20, 35, 20, 0.7);
+            --color-border: rgba(80, 150, 80, 0.3);
+            --color-primary: #4ade80;
+            --color-primary-dark: #22c55e;
+            --color-text: #e2e8f0;
+            --color-text-muted: #94a3b8;
+            --font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: linear-gradient(145deg, #0a0f0a 0%, #0f1a0f 50%, #0a0f0a 100%);
+            color: var(--color-text);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--color-primary) 0%, #86efac 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            color: var(--color-text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .upload-section {
+            background: var(--color-bg-card);
+            border: 2px dashed var(--color-border);
+            border-radius: 24px;
+            padding: 4rem 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            max-width: 700px;
+            margin: 0 auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .upload-section.drag-active,
+        .upload-section:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 40px rgba(74, 222, 128, 0.15);
+        }
+
+        .upload-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: rgba(74, 222, 128, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+            font-size: 2.5rem;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+        }
+
+        .upload-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-subtitle {
+            color: var(--color-text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+            color: #0a0f0a;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(74, 222, 128, 0.3);
+        }
+
+        .selected-file {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(74, 222, 128, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 1rem;
+            border-radius: 12px;
+        }
+
+        .process-btn {
+            margin-top: 1.5rem;
+            background: #fff;
+            color: #0a0f0a;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .process-btn:hover {
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+        }
+
+        .process-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .stats-panel {
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 2rem;
+            height: fit-content;
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .stat-label {
+            color: var(--color-text-muted);
+        }
+
+        .stat-value {
+            font-weight: 600;
+            font-family: 'SF Mono', monospace;
+        }
+
+        .stat-value.highlight {
+            color: var(--color-primary);
+            font-size: 1.25rem;
+        }
+
+        .index-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .index-card {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .index-name {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .index-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'SF Mono', monospace;
+        }
+
+        .plots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .plot-card {
+            background: var(--color-bg-card);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .plot-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-color: var(--color-primary);
+        }
+
+        .plot-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--color-border);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            color: var(--color-text-muted);
+        }
+
+        .plot-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 15, 10, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--color-border);
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-text {
+            margin-top: 1.5rem;
+            font-size: 1.25rem;
+        }
+
+        .loading-subtext {
+            color: var(--color-text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--color-primary);
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 900px) {
+            .results-section {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-panel {
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🌿</div>
+                <h1>AgriVision-X</h1>
+            </div>
+            <p class="tagline">
+                Automated RGB Image Vegetation Analytics & Index Intelligence Platform.
+                Upload any field image to compute GLI, VARI, ExG, TGI, and MGRVI indices.
+            </p>
+        </header>
+
+        <div class="loading-overlay" id="loading">
+            <div class="spinner"></div>
+            <p class="loading-text">Processing Image...</p>
+            <p class="loading-subtext">Computing vegetation indices and generating 23 visualizations</p>
+        </div>
+
+        <section class="upload-section" id="upload-section">
+            <div class="upload-icon">☁️</div>
+            <h2 class="upload-title">Upload RGB Image</h2>
+            <p class="upload-subtitle">Drag and drop or click to select a drone, satellite, or field image</p>
+
+            <input type="file" id="file-input" class="file-input" accept="image/*">
+            <label for="file-input" class="upload-btn">Select Image</label>
+
+            <div class="selected-file hidden" id="selected-file">
+                📄 <span id="file-name"></span>
+            </div>
+            <img id="preview" class="preview-image hidden" alt="Preview">
+            <button class="process-btn hidden" id="process-btn">🚀 Start Analytics</button>
+            <div class="error-message hidden" id="error"></div>
+        </section>
+
+        <section class="hidden" id="results-section">
+            <button class="back-btn" id="back-btn">← Process New Image</button>
+            <div class="results-section">
+                <aside class="stats-panel">
+                    <h3 class="panel-title">📊 Statistics</h3>
+                    <div id="stats-container"></div>
+                    <div class="index-grid" id="index-grid"></div>
+                </aside>
+                <main class="plots-grid" id="plots-grid"></main>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let selectedFile = null;
+
+        const uploadSection = document.getElementById('upload-section');
+        const resultsSection = document.getElementById('results-section');
+        const loading = document.getElementById('loading');
+        const fileInput = document.getElementById('file-input');
+        const selectedFileEl = document.getElementById('selected-file');
+        const fileNameEl = document.getElementById('file-name');
+        const previewEl = document.getElementById('preview');
+        const processBtn = document.getElementById('process-btn');
+        const backBtn = document.getElementById('back-btn');
+        const errorEl = document.getElementById('error');
+        const statsContainer = document.getElementById('stats-container');
+        const indexGrid = document.getElementById('index-grid');
+        const plotsGrid = document.getElementById('plots-grid');
+
+        // Drag and drop
+        uploadSection.addEventListener('dragover', (e) => { e.preventDefault(); uploadSection.classList.add('drag-active'); });
+        uploadSection.addEventListener('dragleave', () => uploadSection.classList.remove('drag-active'));
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('drag-active');
+            if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            selectedFile = file;
+            fileNameEl.textContent = file.name;
+            selectedFileEl.classList.remove('hidden');
+            previewEl.src = URL.createObjectURL(file);
+            previewEl.classList.remove('hidden');
+            processBtn.classList.remove('hidden');
+            errorEl.classList.add('hidden');
+        }
+
+        processBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            loading.classList.add('active');
+            errorEl.classList.add('hidden');
+
+            try {
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+
+                const uploadRes = await fetch(`${API_URL}/upload`, { method: 'POST', body: formData });
+                const uploadData = await uploadRes.json();
+                const { job_id, path } = uploadData;
+
+                const processRes = await fetch(`${API_URL}/process/${job_id}?path=${encodeURIComponent(path)}`);
+                const results = await processRes.json();
+
+                displayResults(results);
+            } catch (err) {
+                errorEl.textContent = 'Processing failed. Make sure the backend server is running on port 8000.';
+                errorEl.classList.remove('hidden');
+                console.error(err);
+            } finally {
+                loading.classList.remove('active');
+            }
+        });
+
+        backBtn.addEventListener('click', () => {
+            uploadSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            selectedFile = null;
+            fileInput.value = '';
+            selectedFileEl.classList.add('hidden');
+            previewEl.classList.add('hidden');
+            processBtn.classList.add('hidden');
+        });
+
+        function displayResults(results) {
+            uploadSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+
+            // Stats
+            const stats = results.statistics;
+            statsContainer.innerHTML = `
+        <div class="stat-item">
+          <span class="stat-label">Vegetation Coverage</span>
+          <span class="stat-value highlight">${stats.coverage_percentage?.toFixed(1) || 'N/A'}%</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Maturity Index</span>
+          <span class="stat-value">${stats.maturity_index?.toFixed(3) || 'N/A'}</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Harvest Ready</span>
+          <span class="stat-value" style="color: ${stats.harvest_ready ? '#4ade80' : '#fbbf24'}">
+            ${stats.harvest_ready ? '✓ Yes' : '✗ No'}
+          </span>
+        </div>
+      `;
+
+            // Index grid
+            indexGrid.innerHTML = '';
+            for (const [key, val] of Object.entries(stats)) {
+                if (typeof val === 'object' && val.mean !== undefined) {
+                    indexGrid.innerHTML += `
+            <div class="index-card">
+              <div class="index-name">${key}</div>
+              <div class="index-value">${val.mean.toFixed(3)}</div>
+            </div>
+          `;
+                }
+            }
+
+            // Plots
+            plotsGrid.innerHTML = '';
+            results.plots.filter(Boolean).forEach(plot => {
+                plotsGrid.innerHTML += `
+          <div class="plot-card">
+            <div class="plot-header">${plot.replace(/_/g, ' ').replace('.png', '')}</div>
+            <img class="plot-image" src="${API_URL}/plots/${results.job_id}/${plot}" alt="${plot}" loading="lazy">
+          </div>
+        `;
+            });
+        }
+    </script>
+</body>
+
+</html>
